@@ -1,0 +1,11 @@
+BMW EntryNav Android Auto — independent research project
+
+Original published project material: Copyright (C) 2026 the BMW EntryNav Android Auto contributors.
+SPDX-License-Identifier: GPL-3.0-or-later
+
+This distribution contains selected owner-developed offline media research code,
+synthetic tests, a newly written offline diagnostic summary tool, and original documentation.
+It contains no BMW firmware, private vehicle exports, TurboCode installer or NBT-AAD source.
+
+External work is credited in docs/references.md. Upstream authors retain their rights.
+The project's license does not apply to external works or trademarks.
