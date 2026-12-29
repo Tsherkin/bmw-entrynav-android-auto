@@ -30,8 +30,12 @@ jobs:
             ffmpeg \
             libavutil-dev \
             libswresample-dev \
+            libusb-1.0-0-dev \
             pkg-config \
             python3
 
       - name: Run synthetic offline tests
         run: sh tests/run.sh
+
+      - name: Check phone tools and ARM report validation with synthetic inputs
+        run: make -C receiver phone-tools-test baseline-test

@@ -1,6 +1,21 @@
 # Progress and evidence ledger
 
-Publication baseline: 9 December 2026. Existing research reviewed from October–November 2026.
+## 29 December 2026 update
+
+The December 14 receiver checkpoint now has a public [build and test guide](../receiver/README.md). The following results were reproduced using the publication sources and external dependencies.
+
+| Check | Result |
+| --- | --- |
+| PC and ARM under QEMU | Each decoded 60 generated 800×480 frames. The decoded I420 bytes matched the FFmpeg reference. Both verified three input events, five focus replies and encrypted shutdown over fragmented transfers. |
+| PC failure handling | An untrusted certificate was rejected. An interrupted handshake ended with a transport error. A new session then passed. |
+| Phone tools | USB selection and protocol parsing passed the C++ self-test. Six Python tests passed with simulated adb and socket responses. No live phone session was tested. |
+| ARM report validator | Four synthetic cases passed. They exercise the checker independently of any vehicle inventory. |
+
+The [USB Ethernet report in issue #2](https://github.com/Tsherkin/bmw-entrynav-android-auto/issues/2#issuecomment-8195091615) is an unverified community lead. The phone tests above do not investigate head-unit access.
+
+## 9 December 2026 publication baseline
+
+The original baseline covers October and November research.
 
 ## Evidence levels
 

@@ -34,7 +34,7 @@ flowchart LR
 
 These are intended responsibilities, not a working data path. Wired transport is a useful first hypothesis; Wi-Fi hardware and wireless projection must not be assumed. No adapter currently establishes safe ownership of stock BMW resources.
 
-The wider private lab tests encrypted synthetic peer sessions, bounded media handoff, decoded-frame retention, resizing, input and microphone fixtures. ARM QEMU experiments use public userspace libraries and software rendering. They reduce algorithm and ABI uncertainty but do not validate BMW's hardware drivers or a real phone.
+The [public receiver](../receiver/README.md) exercises the path from a simulated peer through encrypted transport, decoding, display focus and input. The wider private lab also tests bounded media handoff, decoded-frame retention, resizing and microphone fixtures. ARM QEMU experiments use public userspace libraries and software rendering. They reduce algorithm and ABI uncertainty but do not validate BMW's hardware drivers or a real phone.
 
 ## Porting decisions to resolve
 

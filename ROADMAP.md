@@ -10,8 +10,10 @@
 
 ## Next: strengthen the public offline baseline
 
-- [ ] Audit the broader receiver source, SDK patches and fixtures file by file; publish eligible owned components with complete third-party notices and reproducible dependency pins.
-- [ ] Reproduce encrypted session, fragmentation, malformed-message and backpressure tests using only synthetic fixtures and public dependencies.
+- [x] Publish the reviewed PC and ARM receiver demo, pinned SDK patch and offline phone checks.
+- [x] Verify encrypted video, partial transfers, focus changes, input and a fresh session after disconnect.
+- [ ] Review remaining audio, microphone and navigation fixtures for standalone publication.
+- [ ] Extend the public receiver tests to cover malformed messages and media backpressure.
 - [ ] Verify target ABI requirements against lawfully held matching software offline; keep the exact private inventory out of Git.
 - [ ] Specify native display focus, decoder ownership/resize/EOS, audio routing/drift, microphone and iDrive interfaces with explicit evidence levels.
 - [ ] Document transport discovery and stock USB service coexistence requirements.

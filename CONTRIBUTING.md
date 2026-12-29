@@ -8,7 +8,7 @@ For code, include source provenance and synthetic tests that run without vehicle
 
 Before submitting:
 
-1. Run the tests documented in `src/README.md` and `tools/README.md`.
+1. Run `sh tests/run.sh` and `make -C receiver phone-tools-test baseline-test`. For receiver changes, follow the [receiver guide](receiver/README.md) and state which platforms you tested.
 2. Inspect every staged file and its diff, including commit metadata and filenames.
 3. Remove personal data, real VIN/vehicle order, ECU identifiers, addresses, local paths, private logs, credentials and generated artifacts.
 4. Explain what passed and what remains unverified. Never describe synthetic results as vehicle or phone success.

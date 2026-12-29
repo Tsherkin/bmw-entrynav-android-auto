@@ -4,7 +4,7 @@
 
 Repository development uses host-side synthetic tests and read-only analysis of existing local files. Preparing this publication did not connect to a car, scan a vehicle network, send diagnostics, modify coding, activate debug services or write firmware.
 
-Public tests must run without a vehicle, phone, vendor firmware, credentials or administrator privileges. Build outputs belong in an ignored directory. Inputs must be synthetic or separately licensed for redistribution.
+Automated tests run without a vehicle, phone, vendor firmware, personal credentials or administrator privileges. The receiver generates disposable credentials. The [optional phone checks](../receiver/PHONE.md) are manual PC tools for a phone you control and are excluded from automation. Build outputs belong in an ignored directory. Inputs must be synthetic or separately licensed for redistribution.
 
 ## Requirements before any future hardware work
 

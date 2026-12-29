@@ -1,6 +1,6 @@
 # Existing offline media prototypes
 
-This is a reviewed subset of the project's pre-existing offline lab, developed before this public repository. It is not a native Android Auto receiver or an installation package. The broader private lab contains protocol, ARM emulation and platform research that is not included in this initial release.
+This is a reviewed subset of the project's pre-existing offline lab, developed before this public repository. See the separate [receiver demo](../receiver/README.md) for the encrypted PC session and ARM emulation tests.
 
 | Files | Purpose | Limit |
 | --- | --- | --- |

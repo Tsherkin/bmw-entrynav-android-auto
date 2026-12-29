@@ -3,9 +3,19 @@ BMW EntryNav Android Auto — independent research project
 Original published project material: Copyright (C) 2026 the BMW EntryNav Android Auto contributors.
 SPDX-License-Identifier: GPL-3.0-or-later
 
-This distribution contains selected owner-developed offline media research code,
-synthetic tests, a newly written offline diagnostic summary tool, and original documentation.
+This distribution includes an offline receiver, simulated peer, optional PC phone
+tools, media primitives, synthetic tests, a diagnostic summary tool and documentation.
 It contains no BMW firmware, private vehicle exports, TurboCode installer or NBT-AAD source.
+
+receiver/aasdk.patch contains context from f1xpl/aasdk at commit
+046b3b381595509d0939fa84b14a90978f46ff63.
+Copyright (C) 2018 f1x.studio (Michal Szwaj).
+SPDX-License-Identifier: GPL-3.0-or-later
+The BMW EntryNav Android Auto contributors modified the SDK in October and
+November 2026 for build compatibility, message framing, bounds checks and
+timestamp alignment. The December 2026 build helper removes upstream default
+credential strings from the temporary source copy. Original notices remain
+in the external SDK files. This software comes without warranty. See LICENSE.
 
 External work is credited in docs/references.md. Upstream authors retain their rights.
 The project's license does not apply to external works or trademarks.

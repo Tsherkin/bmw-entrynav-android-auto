@@ -1,0 +1,401 @@
+AASDK compatibility and framing changes for the EntryNav offline receiver
+Based on f1xpl/aasdk 046b3b381595509d0939fa84b14a90978f46ff63
+Copyright (C) 2018 f1x.studio (Michal Szwaj)
+Modified by the BMW EntryNav Android Auto contributors, October-November 2026.
+SPDX-License-Identifier: GPL-3.0-or-later
+See ../LICENSE and ../NOTICE. No warranty.
+
+diff --git a/include/f1x/aasdk/IO/Promise.hpp b/include/f1x/aasdk/IO/Promise.hpp
+index 9f5e222..6fb56fc 100644
+--- a/include/f1x/aasdk/IO/Promise.hpp
++++ b/include/f1x/aasdk/IO/Promise.hpp
+@@ -18,6 +18,8 @@
+
+ #pragma once
+
++#include <boost/noncopyable.hpp>
++
+ #include <functional>
+ #include <boost/asio.hpp>
+ #include <f1x/aasdk/Error/Error.hpp>
+diff --git a/include/f1x/aasdk/Messenger/FrameSize.hpp b/include/f1x/aasdk/Messenger/FrameSize.hpp
+index affa1fb..2d3f9ca 100644
+--- a/include/f1x/aasdk/Messenger/FrameSize.hpp
++++ b/include/f1x/aasdk/Messenger/FrameSize.hpp
+@@ -37,6 +37,7 @@ public:
+
+     common::Data getData() const;
+     size_t getSize() const;
++    size_t getTotalSize() const;
+
+     static size_t getSizeOf(FrameSizeType type);
+
+diff --git a/include/f1x/aasdk/Messenger/MessageInStream.hpp b/include/f1x/aasdk/Messenger/MessageInStream.hpp
+index 262c3f5..e7005be 100644
+--- a/include/f1x/aasdk/Messenger/MessageInStream.hpp
++++ b/include/f1x/aasdk/Messenger/MessageInStream.hpp
+@@ -18,6 +18,8 @@
+
+ #pragma once
+
++#include <boost/noncopyable.hpp>
++
+ #include <f1x/aasdk/Transport/ITransport.hpp>
+ #include <f1x/aasdk/Messenger/IMessageInStream.hpp>
+ #include <f1x/aasdk/Messenger/ICryptor.hpp>
+@@ -50,6 +52,9 @@ private:
+     ICryptor::Pointer cryptor_;
+     FrameType recentFrameType_;
+     ReceivePromise::Pointer promise_;
++    size_t expectedTotalSize_ = 0;
++    static constexpr size_t maxMessageSize_ = 16 * 1024 * 1024;
++    void rejectMalformed();
+     Message::Pointer message_;
+ };
+
+diff --git a/include/f1x/aasdk/Messenger/MessageOutStream.hpp b/include/f1x/aasdk/Messenger/MessageOutStream.hpp
+index 028839a..a5381c1 100644
+--- a/include/f1x/aasdk/Messenger/MessageOutStream.hpp
++++ b/include/f1x/aasdk/Messenger/MessageOutStream.hpp
+@@ -18,6 +18,8 @@
+
+ #pragma once
+
++#include <boost/noncopyable.hpp>
++
+ #include <f1x/aasdk/Common/Data.hpp>
+ #include <f1x/aasdk/Transport/ITransport.hpp>
+ #include <f1x/aasdk/Messenger/ICryptor.hpp>
+diff --git a/include/f1x/aasdk/Messenger/Messenger.hpp b/include/f1x/aasdk/Messenger/Messenger.hpp
+index f922774..94e5507 100644
+--- a/include/f1x/aasdk/Messenger/Messenger.hpp
++++ b/include/f1x/aasdk/Messenger/Messenger.hpp
+@@ -18,6 +18,8 @@
+
+ #pragma once
+
++#include <boost/noncopyable.hpp>
++
+ #include <boost/asio.hpp>
+ #include <list>
+ #include <f1x/aasdk/Messenger/IMessenger.hpp>
+diff --git a/include/f1x/aasdk/Transport/Transport.hpp b/include/f1x/aasdk/Transport/Transport.hpp
+index 04ccc27..7c8242d 100644
+--- a/include/f1x/aasdk/Transport/Transport.hpp
++++ b/include/f1x/aasdk/Transport/Transport.hpp
+@@ -18,6 +18,8 @@
+
+ #pragma once
+
++#include <boost/noncopyable.hpp>
++
+ #include <list>
+ #include <queue>
+ #include <boost/asio.hpp>
+diff --git a/include/f1x/aasdk/USB/AOAPDevice.hpp b/include/f1x/aasdk/USB/AOAPDevice.hpp
+index 7cbd25a..1dce323 100644
+--- a/include/f1x/aasdk/USB/AOAPDevice.hpp
++++ b/include/f1x/aasdk/USB/AOAPDevice.hpp
+@@ -18,6 +18,8 @@
+
+ #pragma once
+
++#include <boost/noncopyable.hpp>
++
+ #include <utility>
+ #include <boost/asio.hpp>
+ #include <libusb.h>
+diff --git a/include/f1x/aasdk/USB/AccessoryModeQuery.hpp b/include/f1x/aasdk/USB/AccessoryModeQuery.hpp
+index e0258a2..af4539a 100644
+--- a/include/f1x/aasdk/USB/AccessoryModeQuery.hpp
++++ b/include/f1x/aasdk/USB/AccessoryModeQuery.hpp
+@@ -18,6 +18,8 @@
+
+ #pragma once
+
++#include <boost/noncopyable.hpp>
++
+ #include <boost/asio.hpp>
+ #include <libusb.h>
+ #include <list>
+diff --git a/include/f1x/aasdk/USB/AccessoryModeQueryChain.hpp b/include/f1x/aasdk/USB/AccessoryModeQueryChain.hpp
+index 65d38c1..592878c 100644
+--- a/include/f1x/aasdk/USB/AccessoryModeQueryChain.hpp
++++ b/include/f1x/aasdk/USB/AccessoryModeQueryChain.hpp
+@@ -18,6 +18,8 @@
+
+ #pragma once
+
++#include <boost/noncopyable.hpp>
++
+ #include <f1x/aasdk/USB/IUSBWrapper.hpp>
+ #include <f1x/aasdk/USB/IAccessoryModeQueryFactory.hpp>
+ #include <f1x/aasdk/USB/IAccessoryModeQueryChain.hpp>
+diff --git a/include/f1x/aasdk/USB/USBEndpoint.hpp b/include/f1x/aasdk/USB/USBEndpoint.hpp
+index d603391..ccdbcab 100644
+--- a/include/f1x/aasdk/USB/USBEndpoint.hpp
++++ b/include/f1x/aasdk/USB/USBEndpoint.hpp
+@@ -18,6 +18,8 @@
+
+ #pragma once
+
++#include <boost/noncopyable.hpp>
++
+ #include <unordered_map>
+ #include <memory>
+ #include <boost/asio.hpp>
+diff --git a/include/f1x/aasdk/USB/USBHub.hpp b/include/f1x/aasdk/USB/USBHub.hpp
+index ca05e84..2b3c979 100644
+--- a/include/f1x/aasdk/USB/USBHub.hpp
++++ b/include/f1x/aasdk/USB/USBHub.hpp
+@@ -18,6 +18,8 @@
+
+ #pragma once
+
++#include <boost/noncopyable.hpp>
++
+ #include <boost/asio.hpp>
+ #include <list>
+ #include <f1x/aasdk/USB/IUSBHub.hpp>
+diff --git a/src/Channel/AV/VideoServiceChannel.cpp b/src/Channel/AV/VideoServiceChannel.cpp
+index 3a64fe1..b34a417 100644
+--- a/src/Channel/AV/VideoServiceChannel.cpp
++++ b/src/Channel/AV/VideoServiceChannel.cpp
+@@ -90,6 +90,11 @@ void VideoServiceChannel::sendAVMediaAckIndication(const proto::messages::AVMedi
+
+ void VideoServiceChannel::messageHandler(messenger::Message::Pointer message, IVideoServiceChannelEventHandler::Pointer eventHandler)
+ {
++    if(message->getPayload().size() < messenger::MessageId::getSizeOf())
++    {
++        eventHandler->onChannelError(error::Error(error::ErrorCode::PARSE_PAYLOAD));
++        return;
++    }
+     messenger::MessageId messageId(message->getPayload());
+     common::DataConstBuffer payload(message->getPayload(), messageId.getSizeOf());
+
+diff --git a/src/Channel/Control/ControlServiceChannel.cpp b/src/Channel/Control/ControlServiceChannel.cpp
+index 773ef23..dc99034 100644
+--- a/src/Channel/Control/ControlServiceChannel.cpp
++++ b/src/Channel/Control/ControlServiceChannel.cpp
+@@ -135,6 +135,12 @@ void ControlServiceChannel::receive(IControlServiceChannelEventHandler::Pointer
+
+ void ControlServiceChannel::messageHandler(messenger::Message::Pointer message, IControlServiceChannelEventHandler::Pointer eventHandler)
+ {
++    // MessageId reads two bytes. Reject incomplete IDs before constructing it.
++    if(message->getPayload().size() < 2)
++    {
++        eventHandler->onChannelError(error::Error(error::ErrorCode::PARSE_PAYLOAD));
++        return;
++    }
+     messenger::MessageId messageId(message->getPayload());
+     common::DataConstBuffer payload(message->getPayload(), messageId.getSizeOf());
+
+diff --git a/src/Channel/ServiceChannel.cpp b/src/Channel/ServiceChannel.cpp
+index 74b3a5b..ae8b2aa 100644
+--- a/src/Channel/ServiceChannel.cpp
++++ b/src/Channel/ServiceChannel.cpp
+@@ -38,7 +38,7 @@ ServiceChannel::ServiceChannel(boost::asio::io_service::strand& strand,
+
+ void ServiceChannel::send(messenger::Message::Pointer message, SendPromise::Pointer promise)
+ {
+-    auto sendPromise = messenger::SendPromise::defer(strand_.get_io_service());
++    auto sendPromise = messenger::SendPromise::defer(strand_.context());
+     io::PromiseLink<>::forward(*sendPromise, std::move(promise));
+     messenger_->enqueueSend(std::move(message), std::move(sendPromise));
+ }
+diff --git a/src/Messenger/FrameSize.cpp b/src/Messenger/FrameSize.cpp
+index 352de2f..ba9b984 100644
+--- a/src/Messenger/FrameSize.cpp
++++ b/src/Messenger/FrameSize.cpp
+@@ -43,6 +43,7 @@ FrameSize::FrameSize(size_t frameSize)
+ }
+
+ FrameSize::FrameSize(const common::DataConstBuffer& buffer)
++    : frameSizeType_(FrameSizeType::SHORT), frameSize_(0), totalSize_(0)
+ {
+     if(buffer.size >= 2)
+     {
+@@ -80,6 +81,11 @@ size_t FrameSize::getSize() const
+     return frameSize_;
+ }
+
++size_t FrameSize::getTotalSize() const
++{
++    return totalSize_;
++}
++
+ size_t FrameSize::getSizeOf(FrameSizeType type)
+ {
+     return type == FrameSizeType::EXTENDED ? 6 : 2;
+diff --git a/src/Messenger/MessageInStream.cpp b/src/Messenger/MessageInStream.cpp
+index 72a666f..796814d 100644
+--- a/src/Messenger/MessageInStream.cpp
++++ b/src/Messenger/MessageInStream.cpp
+@@ -60,9 +60,37 @@ void MessageInStream::startReceive(ReceivePromise::Pointer promise)
+     });
+ }
+
++void MessageInStream::rejectMalformed()
++{
++    message_.reset();
++    expectedTotalSize_ = 0;
++    promise_->reject(error::Error(error::ErrorCode::PARSE_PAYLOAD));
++    promise_.reset();
++}
++
+ void MessageInStream::receiveFrameHeaderHandler(const common::DataConstBuffer& buffer)
+ {
++    if(buffer.size != FrameHeader::getSizeOf())
++    {
++        this->rejectMalformed();
++        return;
++    }
+     FrameHeader frameHeader(buffer);
++    const auto type = frameHeader.getType();
++    const bool starting = message_ == nullptr;
++    if((starting && type != FrameType::FIRST && type != FrameType::BULK)
++       || (!starting && type != FrameType::MIDDLE && type != FrameType::LAST))
++    {
++        this->rejectMalformed();
++        return;
++    }
++    if(starting) expectedTotalSize_ = 0;
++    if(!starting && (frameHeader.getEncryptionType() != message_->getEncryptionType()
++                    || frameHeader.getMessageType() != message_->getType()))
++    {
++        this->rejectMalformed();
++        return;
++    }
+
+     if(message_ == nullptr)
+     {
+@@ -95,6 +123,22 @@ void MessageInStream::receiveFrameHeaderHandler(const common::DataConstBuffer& b
+
+ void MessageInStream::receiveFrameSizeHandler(const common::DataConstBuffer& buffer)
+ {
++    const auto expected = FrameSize::getSizeOf(recentFrameType_ == FrameType::FIRST ? FrameSizeType::EXTENDED : FrameSizeType::SHORT);
++    if(buffer.size != expected)
++    {
++        this->rejectMalformed();
++        return;
++    }
++    FrameSize frameSize(buffer);
++    if(recentFrameType_ == FrameType::FIRST)
++    {
++        expectedTotalSize_ = frameSize.getTotalSize();
++        if(expectedTotalSize_ == 0 || expectedTotalSize_ > maxMessageSize_)
++        {
++            this->rejectMalformed();
++            return;
++        }
++    }
+     auto transportPromise = transport::ITransport::ReceivePromise::defer(strand_);
+     transportPromise->then(
+         [this, self = this->shared_from_this()](common::Data data) mutable {
+@@ -106,7 +150,6 @@ void MessageInStream::receiveFrameSizeHandler(const common::DataConstBuffer& buf
+             promise_.reset();
+         });
+
+-    FrameSize frameSize(buffer);
+     transport_->receive(frameSize.getSize(), std::move(transportPromise));
+ }
+
+@@ -131,7 +174,19 @@ void MessageInStream::receiveFramePayloadHandler(const common::DataConstBuffer&
+         message_->insertPayload(buffer);
+     }
+
+-    if(recentFrameType_ == FrameType::BULK || recentFrameType_ == FrameType::LAST)
++    const auto size = message_->getPayload().size();
++    const bool finalFrame = recentFrameType_ == FrameType::BULK || recentFrameType_ == FrameType::LAST;
++    // The sender declares plaintext message size even when frame bytes are encrypted.
++    // Check after decrypt/append and before resolving the message.
++    if(size > maxMessageSize_
++       || (expectedTotalSize_ && (size > expectedTotalSize_
++           || (finalFrame && size != expectedTotalSize_)
++           || (!finalFrame && size >= expectedTotalSize_))))
++    {
++        this->rejectMalformed();
++        return;
++    }
++    if(finalFrame)
+     {
+         promise_->resolve(std::move(message_));
+         promise_.reset();
+diff --git a/src/Messenger/MessageOutStream.cpp b/src/Messenger/MessageOutStream.cpp
+index 48343e2..e667124 100644
+--- a/src/Messenger/MessageOutStream.cpp
++++ b/src/Messenger/MessageOutStream.cpp
+@@ -49,7 +49,9 @@ void MessageOutStream::stream(Message::Pointer message, SendPromise::Pointer pro
+         message_ = std::move(message);
+         promise_ = std::move(promise);
+
+-        if(message_->getPayload().size() >= cMaxFramePayloadSize)
++        // A message that fits exactly is one BULK frame. Splitting it creates
++        // a FIRST frame followed by an empty continuation at payload.end().
++        if(message_->getPayload().size() > cMaxFramePayloadSize)
+         {
+             offset_ = 0;
+             remainingSize_ = message_->getPayload().size();
+diff --git a/src/Messenger/Timestamp.cpp b/src/Messenger/Timestamp.cpp
+index 5de4e44..f880b7c 100644
+--- a/src/Messenger/Timestamp.cpp
++++ b/src/Messenger/Timestamp.cpp
+@@ -17,6 +17,7 @@
+ */
+
+ #include <boost/endian/conversion.hpp>
++#include <cstring>
+ #include <f1x/aasdk/Messenger/Timestamp.hpp>
+
+ namespace f1x
+@@ -34,7 +35,9 @@ Timestamp::Timestamp(ValueType stamp)
+
+ Timestamp::Timestamp(const common::DataConstBuffer& buffer)
+ {
+-    const ValueType& timestampBig = reinterpret_cast<const ValueType&>(buffer.cdata[0]);
++    ValueType timestampBig;
++    // A timestamp begins immediately after a two-byte message ID on the wire.
++    std::memcpy(&timestampBig, buffer.cdata, sizeof(timestampBig));
+     stamp_ = boost::endian::big_to_native(timestampBig);
+ }
+
+diff --git a/src/Transport/SSLWrapper.cpp b/src/Transport/SSLWrapper.cpp
+index 726972b..93912e7 100644
+--- a/src/Transport/SSLWrapper.cpp
++++ b/src/Transport/SSLWrapper.cpp
+@@ -40,7 +40,9 @@ SSLWrapper::SSLWrapper()
+
+ SSLWrapper::~SSLWrapper()
+ {
++#if OPENSSL_VERSION_NUMBER < 0x30000000L
+     FIPS_mode_set(0);
++#endif
+     ENGINE_cleanup();
+     CONF_modules_unload(1);
+     EVP_cleanup();
+diff --git a/src/USB/AccessoryModeQueryChain.cpp b/src/USB/AccessoryModeQueryChain.cpp
+index 5b4b4fe..f4eb7cc 100644
+--- a/src/USB/AccessoryModeQueryChain.cpp
++++ b/src/USB/AccessoryModeQueryChain.cpp
+@@ -58,7 +58,7 @@ void AccessoryModeQueryChain::start(DeviceHandle handle, Promise::Pointer promis
+                 });
+
+             this->startQuery(AccessoryModeQueryType::PROTOCOL_VERSION,
+-                             std::make_shared<USBEndpoint>(usbWrapper_, strand_.get_io_service(), std::move(handle)),
++                             std::make_shared<USBEndpoint>(usbWrapper_, strand_.context(), std::move(handle)),
+                              std::move(queryPromise));
+         }
+     });
+diff --git a/src/USB/USBHub.cpp b/src/USB/USBHub.cpp
+index df7c2e4..e6ddcb4 100644
+--- a/src/USB/USBHub.cpp
++++ b/src/USB/USBHub.cpp
+@@ -50,7 +50,7 @@ void USBHub::start(Promise::Pointer promise)
+         if(self_ == nullptr)
+         {
+             self_ = this->shared_from_this();
+-            hotplugHandle_ = usbWrapper_.hotplugRegisterCallback(LIBUSB_HOTPLUG_EVENT_DEVICE_ARRIVED, LIBUSB_HOTPLUG_NO_FLAGS, LIBUSB_HOTPLUG_MATCH_ANY, LIBUSB_HOTPLUG_MATCH_ANY,
++            hotplugHandle_ = usbWrapper_.hotplugRegisterCallback(LIBUSB_HOTPLUG_EVENT_DEVICE_ARRIVED, static_cast<libusb_hotplug_flag>(0), LIBUSB_HOTPLUG_MATCH_ANY, LIBUSB_HOTPLUG_MATCH_ANY,
+                                                                  LIBUSB_HOTPLUG_MATCH_ANY, reinterpret_cast<libusb_hotplug_callback_fn>(&USBHub::hotplugEventsHandler), reinterpret_cast<void*>(this));
+         }
+     });
